@@ -162,7 +162,10 @@ Passing the context **improves SBSD success rates**. It is optional today and be
 **mandatory soon**, so wire it up now. The current SDKs (Go v4, Python 4.0.0, JS 5.0.0) have
 **no `index`**: an empty context starts a chain (the fingerprint payload), a non-empty one
 chains events. A **hard block** (an SBSD POST with a `t` parameter) always starts a new
-chain: send `script` and an **empty** context, never one from an earlier call. (The raw API
+chain: send `script` and an **empty** context, never one from an earlier call. A **page
+reload** resets the context the same way: the page loads the SBSD script again, so the first
+call after the reload sends `script` (or `scriptHash`) and an **empty** context, never the
+context from before the reload. (The raw API
 still reads `index` only when no context is sent.) `hyper-sdk-playwright` handles all of
 this automatically.
 
