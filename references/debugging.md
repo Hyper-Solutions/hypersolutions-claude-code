@@ -112,6 +112,7 @@ would have at that step.
 | `429 {"t":...}` mid-session | SBSD block | Reuse stored path/UUID/script; the `t` POST starts a new chain (script, empty context); POST fresh payload to `/[path]?t=<token>` |
 | SBSD passive not working | Only posted one payload | Post **two**: the first with `script`, the second with the returned `context`; use `sbsd_o` or `bm_so` for `o` |
 | SBSD hard block fails after earlier SBSD calls | Sent the old `context` on the `t` POST | A hard block always starts a new chain: `script`, empty context |
+| First SBSD call after a page reload fails | Sent the `context` stored before the reload | A page reload resets the context: the first call after it starts a new chain (`script`, empty context) |
 | `invalid scriptUrl, expected the absolute src of the SBSD script tag` | `scriptUrl` is not the SBSD script src | Pass the script tag's full src, query included, as the page loaded it |
 | SBSD call after the first rejected | Sent `script` and `context` together (mutually exclusive) | Only the first SBSD call sends `script`; every call after it sends the returned `context` and no `script` |
 | SBSD `context` / `scriptUrl`, telemetry or client hints unknown to the SDK | SDK too old | Go `hyper-sdk-go/v4` v4.0.0, Python `hyper-sdk` 4.0.0, JS/TS `hyper-sdk-js` 5.0.0, `hyper-sdk-playwright` 1.0.0-beta.16 (the SBSD `context` alone: Go v3.0.0, Python 3.0.0, JS 4.0.0) |
