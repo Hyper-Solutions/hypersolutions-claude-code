@@ -139,18 +139,19 @@ Returns an `SbsdResult` (`payload`, `context`, client hints).
 | `Script` | `script` | `script` | SBSD script body: **first call only**; mutually exclusive with `context` |
 | `AcceptLanguage` | `accept_language` | `acceptLanguage` | Accept-Language |
 | `IP` | `ip` | `ip` | Client/proxy IP |
-| `Context` | `context` | `context` (optional) | Empty on the first call; the returned `context` afterward |
-| `ScriptUrl` | `script_url` | `scriptUrl` (optional) | Absolute src of the SBSD script tag, **query included**, exactly as the page loaded it (`...?v=<uuid>`, plus `&t=...` on a hard block) |
+| `Context` | `context` | `context` | Empty on the first call; **required** on every call after it: the `context` the previous call returned |
+| `ScriptUrl` | `script_url` | `scriptUrl` | **Required on every call.** Absolute src of the SBSD script tag, **query included**, exactly as the page loaded it (`...?v=<uuid>`, plus `&t=...` on a hard block) |
 
 > JS `SbsdInput` constructor order differs from field order:
-> `new SbsdInput(uuid, o_cookie, pageUrl, userAgent, script, ip, acceptLanguage, context?, scriptUrl?)`.
+> `new SbsdInput(uuid, o_cookie, pageUrl, userAgent, script, ip, acceptLanguage, context, scriptUrl)`.
+> Pass `""` as `context` on the first call so `scriptUrl` lands in its slot.
 
-**`scriptUrl`** (optional, recommended): the SBSD fingerprint includes signals about the
-script itself (its resource-timing entry, and whether it sits on a block page with a `t`
-parameter). With `scriptUrl` the payload carries the script's own values; without it the API
-uses defaults. When set it must be an http(s) URL with a host and path, else the API answers
-`invalid scriptUrl, expected the absolute src of the SBSD script tag`. Fetch the script from
-that same URL. SDKs: Go v4.0.0 `ScriptUrl`, Python 4.0.0 `script_url`, JS 5.0.0 `scriptUrl`.
+**`scriptUrl`** (required on every call, first and follow-up): the SBSD fingerprint includes
+signals about the script itself (its resource-timing entry, and whether it sits on a block
+page with a `t` parameter). With `scriptUrl` the payload carries the script's own values. A
+call without it is rejected with a 400. It must be an http(s) URL with a host and path, else
+the API answers `invalid scriptUrl, expected the absolute src of the SBSD script tag`. Fetch
+the script from that same URL. SDKs: Go v4.0.0 `ScriptUrl`, Python 4.0.0 `script_url`, JS 5.0.0 `scriptUrl`.
 
 **`script` / `context` rule.** The **first** SBSD call of a session sends `script` and
 **no** `context`; its response returns a `context`. **Every call after it sends that
@@ -158,16 +159,15 @@ that same URL. SDKs: Go v4.0.0 `ScriptUrl`, Python 4.0.0 `script_url`, JS 5.0.0 
 carrying both is rejected. This keeps you from re-uploading the script (roughly half a
 megabyte) on every call.
 
-Passing the context **improves SBSD success rates**. It is optional today and becomes
-**mandatory soon**, so wire it up now. The current SDKs (Go v4, Python 4.0.0, JS 5.0.0) have
-**no `index`**: an empty context starts a chain (the fingerprint payload), a non-empty one
-chains events. A **hard block** (an SBSD POST with a `t` parameter) always starts a new
+Passing the context **improves SBSD success rates**, and it is **required on every call
+after the first**: the context is the only thing that chains the calls. There is
+**no `index`**, in the current SDKs (Go v4, Python 4.0.0, JS 5.0.0) or in the API, which
+ignores the field if a client still sends it: an empty context starts a chain (the
+fingerprint payload), a non-empty one chains events. A **hard block** (an SBSD POST with a `t` parameter) always starts a new
 chain: send `script` and an **empty** context, never one from an earlier call. A **page
 reload** resets the context the same way: the page loads the SBSD script again, so the first
 call after the reload sends `script` (or `scriptHash`) and an **empty** context, never the
-context from before the reload. (The raw API
-still reads `index` only when no context is sent.) `hyper-sdk-playwright` handles all of
-this automatically.
+context from before the reload. `hyper-sdk-playwright` handles all of this automatically.
 
 SBSD appears in **three modes**:
 

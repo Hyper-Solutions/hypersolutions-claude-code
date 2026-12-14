@@ -97,7 +97,7 @@ field styles: **Go** = struct with `json` tags; **Python** = keyword args (snake
 ### JS constructor arg-order warnings (differ from field order)
 
 ```typescript
-new SbsdInput(uuid, o_cookie, pageUrl, userAgent, script, ip, acceptLanguage, context?, scriptUrl?)
+new SbsdInput(uuid, o_cookie, pageUrl, userAgent, script, ip, acceptLanguage, context, scriptUrl) // context "" on the first call, scriptUrl on every call
 new TelemetryInput(abck, bmsz, pageUrl, userAgent, ip, acceptLanguage, context, script, scriptUrl, j?)
 new TelemetryParamsInput(pageUrl, script?, context?)
 new KasadaPayloadInput(userAgent, ipsLink, script, ip, acceptLanguage, strict?, dv?)
