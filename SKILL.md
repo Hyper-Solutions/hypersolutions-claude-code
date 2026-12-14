@@ -87,7 +87,8 @@ These majors are the current SDKs: **every generate call returns a result object
 where the product chains, and the client hints (`ClientHints` / `client_hints` /
 `clientHints`), instead of positional values. Older majors (Go `/v3`, Python 3.x, JS 4.x)
 returned tuples; translate old snippets to the result objects. They also add the Akamai
-telemetry methods, SBSD `scriptUrl` and Kasada `strict`, and drop the SBSD `index`.
+telemetry methods, SBSD `scriptUrl` (required on every `/sbsd` call) and Kasada `strict`,
+and drop the SBSD `index`, which the API no longer reads.
 `hyper-sdk-playwright` **1.0.0-beta.16** handles SBSD, the SBSD `scriptUrl` and the
 Akamai-BM-Telemetry header automatically.
 
